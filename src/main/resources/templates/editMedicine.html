@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>编辑药品</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn-submit {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #0b7dda;
+        }
+
+        .btn-cancel {
+            display: inline-block;
+            background-color: #999;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            text-align: center;
+            width: 100%;
+            margin-top: 10px;
+            box-sizing: border-box;
+        }
+
+        .btn-cancel:hover {
+            background-color: #777;
+        }
+
+        .error-msg {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .required {
+            color: #f44336;
+        }
+
+        .info-text {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>编辑药品</h2>
+
+    <p class="error-msg" th:if="${msg}" th:text="${msg}"></p>
+
+    <form action="/update" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="id" th:value="${m.id}">
+
+        <div class="form-group">
+            <label for="name">药品名称 <span class="required">*</span></label>
+            <input type="text" id="name" name="name" th:value="${m.name}" placeholder="请输入药品名称" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">药品分类 <span class="required">*</span></label>
+            <select id="category" name="category" required>
+                <option value="西药" th:selected="${m.category == '西药'}">西药</option>
+                <option value="中药" th:selected="${m.category == '中药'}">中药</option>
+                <option value="中成药" th:selected="${m.category == '中成药'}">中成药</option>
+                <option value="保健品" th:selected="${m.category == '保健品'}">保健品</option>
+                <option value="医疗器械" th:selected="${m.category == '医疗器械'}">医疗器械</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="description">药品描述</label>
+            <textarea id="description" name="description" th:text="${m.description}" placeholder="请输入药品描述（可选）"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="imageFile">药品图片</label>
+            <input type="file" id="imageFile" name="imageFile" accept="image/*">
+            <p class="info-text">如果上传新图片，系统会替换旧图片；不上传则保留当前图片。</p>
+            <div th:if="${m.imageUrl}">
+                <img th:src="${m.imageUrl}" alt="当前药品图片" style="max-width: 200px; margin-top: 10px; border: 1px solid #ddd;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="price">药品价格 <span class="required">*</span></label>
+            <input type="number" id="price" name="price" th:value="${m.price}" step="0.01" min="0" placeholder="请输入药品价格" required>
+            <p class="info-text">药品ID: <span th:text="${m.id}"></span> (不可修改)</p>
+        </div>
+
+        <button type="submit" class="btn-submit">保存修改</button>
+        <a href="/medicine" class="btn-cancel">取消返回</a>
+    </form>
+</div>
+
+</body>
+</html>

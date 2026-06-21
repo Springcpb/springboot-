@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>药品管理系统</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin:0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .btn-add {
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .btn-add:hover {
+            background-color: #45a049;
+        }
+
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-delete:hover {
+            background-color: #da190b;
+        }
+
+        .btn-edit {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-edit:hover {
+            background-color: #0b7dda;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .msg {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: #4CAF50;
+        }
+
+        .btn-search {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-search:hover {
+            background-color: #0b7dda;
+        }
+
+        .btn-reset {
+            background-color: #999;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .btn-reset:hover {
+            background-color: #777;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .user-info {
+            color: #666;
+        }
+
+        .admin-link {
+            background-color: #ff9800;
+            color: white;
+            padding: 8px 15px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .admin-link:hover {
+            background-color: #e68900;
+        }
+
+        .btn-logout {
+            background-color: #f44336;
+            color: white;
+            padding: 8px 15px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .btn-logout:hover {
+            background-color: #da190b;
+        }
+
+        .filter-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .filter-box select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-box select:focus {
+            border-color: #4CAF50;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .pagination a {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s;
+        }
+
+        .pagination a:hover {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .pagination .active {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .pagination .disabled {
+            color: #999;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .page-info {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .action-buttons form {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>药品管理系统</h2>
+
+    <div class="header-info">
+        <div class="user-info">
+            <span>当前用户：<strong th:text="${session.user?.username}"></strong></span>
+            <span th:if="${session.user?.role == 1}" style="color: #ff9800; margin-left: 10px;">[管理员]</span>
+        </div>
+        <div>
+            <a href="/admin/users" class="admin-link" th:if="${session.user?.role == 1}">管理员管理</a>
+            <a href="/logout" class="btn-logout">退出登录</a>
+        </div>
+    </div>
+
+    <p class="msg" th:if="${msg}" th:text="${msg}"></p>
+
+    <form action="/medicine" method="get" class="filter-box">
+        <select name="category" onchange="this.form.submit()">
+            <option value="">全部分类</option>
+            <option value="西药" th:selected="${category == '西药'}">西药</option>
+            <option value="中药" th:selected="${category == '中药'}">中药</option>
+            <option value="中成药" th:selected="${category == '中成药'}">中成药</option>
+            <option value="保健品" th:selected="${category == '保健品'}">保健品</option>
+            <option value="医疗器械" th:selected="${category == '医疗器械'}">医疗器械</option>
+        </select>
+        <input type="text" name="name" placeholder="请输入药品名称搜索..." th:value="${keyword}" style="flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; outline: none;">
+        <button type="submit" class="btn-search">搜索</button>
+        <a href="/medicine" class="btn-reset">重置</a>
+    </form>
+
+    <a href="/add" class="btn-add" th:if="${session.user?.role == 1}">+ 添加药品</a>
+    <a href="/import" class="btn-add" th:if="${session.user?.role == 1}" style="background-color: #ff9800; margin-left: 10px;">📥 批量导入</a>
+
+    <table>
+        <thead>
+        <tr>
+            <th>序号</th>
+            <th>药品名称</th>
+            <th>分类</th>
+            <th>图片</th>
+            <th>描述</th>
+            <th>价格</th>
+            <th th:if="${session.user?.role == 1}">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="medicine, iterStat : ${list}">
+            <td th:text="${(currentPage - 1) * 10 + iterStat.index + 1}"></td>
+            <td th:text="${medicine.name}"></td>
+            <td th:text="${medicine.category}"></td>
+            <td>
+                <img th:if="${medicine.imageUrl}" th:src="${medicine.imageUrl}" alt="药品图片" style="max-width: 100px; max-height: 80px; object-fit: contain; border:1px solid #ddd;">
+            </td>
+            <td th:text="${medicine.description}"></td>
+            <td th:text="'¥' + ${medicine.price}"></td>
+            <td th:if="${session.user?.role == 1}">
+                <div class="action-buttons">
+                    <a th:href="@{'/edit?id=' + ${medicine.id}}" class="btn-edit">编辑</a>
+                    <form action="/delete" method="post">
+                        <input type="hidden" name="id" th:value="${medicine.id}"/>
+                        <button type="submit" class="btn-delete">删除</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(list)}">
+            <td colspan="7" style="text-align: center; color: #999; padding: 30px;">
+                暂无药品数据
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="pagination" th:if="${totalPages > 1}">
+        <a th:href="@{/medicine(page=${currentPage - 1}, category=${category != null ? category : ''}, name=${keyword != null ? keyword : ''})}"
+           th:class="${currentPage == 1} ? 'disabled' : ''">上一页</a>
+
+        <span class="page-info">
+            第 <span th:text="${currentPage}"></span> / <span th:text="${totalPages}"></span> 页
+        </span>
+
+        <a th:href="@{/medicine(page=${currentPage + 1}, category=${category != null ? category : ''}, name=${keyword != null ? keyword : ''})}"
+           th:class="${currentPage == totalPages} ? 'disabled' : ''">下一页</a>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- 加上这一行，强制浏览器用UTF-8解析页面 -->
+    <meta charset="UTF-8">
+    <title>注册</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .register-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: bold;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-register:hover {
+            background-color: #45a049;
+        }
+        .msg {
+            color: #f44336;
+            text-align: center;
+            margin-top: 15px;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .login-link a {
+            color: #2196F3;
+            text-decoration: none;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        .role-info {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <h2>用户注册</h2>
+
+    <form action="/register" method="post">
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" name="username" placeholder="请输入用户名" required/>
+        </div>
+
+        <div class="form-group">
+            <label>密码</label>
+            <input type="password" name="password" placeholder="请输入密码" required/>
+        </div>
+
+        <div class="form-group">
+            <label>邮箱</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="email" name="email" id="email" placeholder="请输入QQ邮箱" required
+                       style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"/>
+                <button type="button" id="sendCaptchaBtn" onclick="sendCaptcha()"
+                        style="padding: 10px 20px; background-color: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; white-space: nowrap;">
+                    发送验证码
+                </button>
+            </div>
+            <p class="info-text" id="captchaTip">请输入邮箱后点击发送验证码</p>
+        </div>
+
+        <div class="form-group">
+            <label>邮箱验证码</label>
+            <input type="text" name="captcha" placeholder="请输入收到的6位验证码" required
+                   maxlength="6" pattern="\d{6}" title="请输入6位数字验证码"/>
+        </div>
+
+        <div class="form-group">
+            <label>用户类型</label>
+            <select name="role" required>
+                <option value="0">普通用户</option>
+                <option value="1">管理员</option>
+            </select>
+            <p class="role-info">提示：管理员拥有更多权限</p>
+        </div>
+
+        <button type="submit" class="btn-register">注册</button>
+
+        <p class="msg" th:if="${msg}" th:text="${msg}"></p>
+    </form>
+
+    <div class="login-link">
+        已有账号？<a href="/login">立即登录</a>
+    </div>
+</div>
+
+<script>
+    let countdown = 0;
+
+    function sendCaptcha() {
+        const email = document.getElementById('email').value;
+        const btn = document.getElementById('sendCaptchaBtn');
+        const tip = document.getElementById('captchaTip');
+
+        if (!email) {
+            tip.textContent = '❌ 请先输入邮箱';
+            tip.style.color = '#ff6b6b';
+            return;
+        }
+
+        if (!email.endsWith('@qq.com')) {
+            tip.textContent = '❌ 请输入有效的QQ邮箱';
+            tip.style.color = '#ff6b6b';
+            return;
+        }
+
+        if (countdown > 0) {
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '发送中...';
+
+        fetch('/sendCaptcha', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'email=' + encodeURIComponent(email)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('网络响应错误');
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('后端返回数据:', data);
+
+            if (data.success) {
+                tip.textContent = '✅ ' + data.message;
+                tip.style.color = '#28a745';
+
+                countdown = 60;
+                updateCountdown();
+            } else {
+                tip.textContent = '❌ ' + (data.message || '发送失败');
+                tip.style.color = '#ff6b6b';
+                btn.disabled = false;
+                btn.textContent = '发送验证码';
+            }
+        })
+        .catch(error => {
+            console.error('错误详情:', error);
+            tip.textContent = '❌ 发送失败：' + error.message;
+            tip.style.color = '#ff6b6b';
+            btn.disabled = false;
+            btn.textContent = '发送验证码';
+        });
+    }
+
+    function updateCountdown() {
+        const btn = document.getElementById('sendCaptchaBtn');
+        if (countdown > 0) {
+            btn.textContent = countdown + '秒后重发';
+            countdown--;
+            setTimeout(updateCountdown, 1000);
+        } else {
+            btn.disabled = false;
+            btn.textContent = '发送验证码';
+        }
+    }
+</script>
+
+</body>
+</html>
